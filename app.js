@@ -19,6 +19,7 @@ const sum = a => a.reduce((x, y) => x + y, 0);
 const LABEL = { ok: "Normal", w: "Watch", b: "Abnormal" };
 
 const status = r => {
+  if (r.flagged) return "b";   // anomaly decided by the trained model
   const ratio = r.currentKw / r.predictedKw;
   return ratio > SETTINGS.abnormalRatio ? "b" : ratio > SETTINGS.watchRatio ? "w" : "ok";
 };
@@ -43,12 +44,14 @@ function renderKpis(rs) {
   const used = sum(actual), expected = sum(pred.slice(0, now + 1));
   const diff = expected ? (used - expected) / expected * 100 : 0;
   const abnormal = rs.filter(r => status(r) === "b").length;
-  const red = DATA.reductionPct;
+  const red = DATA.reductionPct;   // null until you have a pre-deployment baseline
+  const redText = red == null ? "—" : red + "%";
+  const redWidth = red == null ? 0 : Math.min(100, red / SETTINGS.targetMaxPct * 100);
   $("kpis").innerHTML =
     `<div class="card k"><small>Current load</small><b>${sum(rs.map(r => r.currentKw)).toFixed(1)} kW</b><div class="d">${rs.length} rooms reporting</div></div>
      <div class="card k"><small>Used today vs predicted</small><b>${used.toFixed(0)} kWh</b><div class="d ${diff > 3 ? "bad" : "good"}">${diff > 0 ? "+" : ""}${diff.toFixed(1)}% vs ${expected.toFixed(0)} kWh predicted</div></div>
      <div class="card k"><small>Abnormal rooms</small><b>${abnormal}</b><div class="d ${abnormal ? "bad" : "good"}">${abnormal ? "Needs a check" : "All within range"}</div></div>
-     <div class="card k"><small>Reduction since deployment</small><b>${red}%</b><div class="bar"><i style="width:${Math.min(100, red / SETTINGS.targetMaxPct * 100)}%"></i></div><div class="d" style="color:var(--mute)">Target: ${SETTINGS.targetMinPct}–${SETTINGS.targetMaxPct}% in six months</div></div>`;
+     <div class="card k"><small>Reduction since deployment</small><b>${redText}</b><div class="bar"><i style="width:${redWidth}%"></i></div><div class="d" style="color:var(--mute)">Target: ${SETTINGS.targetMinPct}–${SETTINGS.targetMaxPct}% in six months</div></div>`;
 }
 
 function renderChart(rs) {
@@ -102,7 +105,7 @@ function renderTable(rs) {
 
 function render() {
   const rs = selected();
-  $("source").textContent = "Campus energy monitoring, prediction and alerts" + (DATA.isSample ? " · sample data" : "");
+  $("source").textContent = "Campus energy monitoring, prediction and alerts" + (DATA.isSample ? " · sample data" : DATA.asOf ? " · data as of " + DATA.asOf : "");
   renderTabs(); renderKpis(rs); renderChart(rs); renderLists(rs); renderTable(rs);
 }
 

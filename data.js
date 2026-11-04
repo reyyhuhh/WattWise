@@ -15,6 +15,7 @@
          capacity: 220,
          currentKw: 14.8,          // power draw now (from IoT meter)
          predictedKw: 9.6,         // model prediction for the current hour
+         flagged: false,           // optional: model's anomaly decision (overrides thresholds)
          predictedHourly: [ ...24 numbers, kW ],       // model output for today
          actualHourly:    [ ...numbers up to nowHour ] // measured so far today
        }
@@ -35,6 +36,8 @@ async function loadDashboardData() {
   //   const raw = await (await fetch("data/today.json")).json();
   //   return toDashboardData(raw);
 
+  // today_data.js is created by export_dashboard.py and defines window.TODAY_DATA
+  if (window.TODAY_DATA) return toDashboardData(window.TODAY_DATA);
   return sampleData();
 }
 
@@ -42,8 +45,9 @@ async function loadDashboardData() {
 function toDashboardData(raw) {
   return {
     isSample: false,
-    nowHour: new Date().getHours(),
-    reductionPct: raw.reductionPct,
+    asOf: raw.asOf || "",
+    nowHour: raw.nowHour ?? new Date().getHours(),
+    reductionPct: raw.reductionPct ?? null,   // null = not available yet
     rooms: raw.rooms.map(r => ({
       name: r.room_name,          // <- rename these keys to match your data
       type: r.room_type,
@@ -51,6 +55,7 @@ function toDashboardData(raw) {
       capacity: r.capacity,
       currentKw: r.power_kw,
       predictedKw: r.predicted_kw,
+      flagged: !!r.flagged,     // the model's own anomaly decision
       predictedHourly: r.predicted_hourly,
       actualHourly: r.actual_hourly
     }))
