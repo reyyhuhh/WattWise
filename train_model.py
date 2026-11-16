@@ -1,7 +1,7 @@
 """
 WattWise: train an energy prediction model and an anomaly detector.
  
-Run:  python train_model.py energy_data.csv
+Run:  python train_model.py new_energy_data.csv
 Needs: pip install pandas scikit-learn matplotlib joblib
 """
 import sys
@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, r2_score
  
-CSV = sys.argv[1] if len(sys.argv) > 1 else "energy_data.csv"
+CSV = sys.argv[1] if len(sys.argv) > 1 else "new_energy_data.csv"
 TEST_DAYS = 6          # last 6 days are held out for testing (time-based split)
 SEED = 42
  

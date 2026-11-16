@@ -13,7 +13,7 @@ import pandas as pd
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--pred", default="test_predictions.csv")
-ap.add_argument("--raw", default="energy_data.csv")
+ap.add_argument("--raw", default="new_energy_data.csv")
 ap.add_argument("--day", help="YYYY-MM-DD, default = latest day in the predictions")
 ap.add_argument("--hour", type=int, help="'now' hour 0-23, default = last hour of that day")
 ap.add_argument("--out", default="today_data.js")
