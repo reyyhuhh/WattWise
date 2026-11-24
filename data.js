@@ -23,7 +23,20 @@
    }
    ===================================================================== */
 
+// Address of server.py. Works when the dashboard is opened from the server itself,
+// from a file, or from VS Code Live Server.
+const API_BASE = "http://localhost:8000";
+
 async function loadDashboardData() {
+  // 1. Live data from the WattWise server and database (python server.py)
+  try {
+    const res = await fetch(API_BASE + "/api/dashboard", { cache: "no-store" });
+    if (res.ok) {
+      const raw = await res.json();
+      if (raw.rooms && raw.rooms.length) return toDashboardData(raw, true);
+    }
+  } catch (err) { /* server is not running: use the fallbacks below */ }
+
   // ---- STEP 1 (later): replace the sample with your real source ----
   // Example with a REST API / Firebase function / your Python model server:
   //
@@ -42,9 +55,10 @@ async function loadDashboardData() {
 }
 
 // Convert your raw data into the shape described at the top of this file.
-function toDashboardData(raw) {
+function toDashboardData(raw, live = false) {
   return {
     isSample: false,
+    live: live,
     asOf: raw.asOf || "",
     nowHour: raw.nowHour ?? new Date().getHours(),
     reductionPct: raw.reductionPct ?? null,   // null = not available yet

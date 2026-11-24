@@ -9,7 +9,7 @@ const SETTINGS = {
   lowOccupancy: 0.25,    // occupancy/capacity below this counts as "almost empty"
   targetMinPct: 15,
   targetMaxPct: 20,
-  refreshMs: 0           // e.g. 60000 to refresh every minute; 0 = off
+  refreshMs: 3000        // reload data every 3 seconds (0 = off)
 };
 
 let DATA = null;
@@ -105,7 +105,7 @@ function renderTable(rs) {
 
 function render() {
   const rs = selected();
-  $("source").textContent = "Campus energy monitoring, prediction and alerts" + (DATA.isSample ? " · sample data" : DATA.asOf ? " · data as of " + DATA.asOf : "");
+  $("source").textContent = "Campus energy monitoring, prediction and alerts" + (DATA.isSample ? " · sample data" : DATA.live ? " · live, last reading " + DATA.asOf : DATA.asOf ? " · data as of " + DATA.asOf : "");
   renderTabs(); renderKpis(rs); renderChart(rs); renderLists(rs); renderTable(rs);
 }
 
